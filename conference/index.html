@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVA Class — Academic Conference Presentation (15 Slides)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            canvas: '#0B0F17',
+            surface: '#111622',
+            surfaceAlt: '#161C2B',
+            borderSubtle: '#232C3F',
+            ink: '#F1F5F9',
+            inkMuted: '#94A3B8',
+            accent: '#3B82F6',
+            accentMuted: '#1D4ED8',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html { font-size: 16px; }
+    body {
+      margin: 0; padding: 0;
+      background-color: #080B11; color: #F1F5F9;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden; height: 100vh; width: 100vw;
+      display: flex; flex-direction: column;
+    }
+    .stage-wrapper {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: 12px 16px; overflow: hidden; position: relative; background-color: #080B11;
+    }
+    .slide-canvas {
+      width: 1280px; height: 720px; border-radius: 12px;
+      background-color: #0B0F17; border: 1px solid #232C3F;
+      overflow: hidden; position: relative; transform-origin: center center;
+      transition: transform 0.18s ease; flex-shrink: 0;
+    }
+    /* Hide header and footer in clean PPT presentation mode (toggle with 'H') */
+    .present-mode header,
+    .present-mode footer {
+      display: none !important;
+    }
+    .slide {
+      width: 100%; height: 100%; display: none; flex-direction: column;
+      justify-content: space-between; padding: 34px 50px 26px 50px;
+      position: relative; background-color: #0B0F17;
+    }
+    .slide.active { display: flex; }
+    .surface-card {
+      background-color: #111622; border: 1px solid #232C3F; border-radius: 10px;
+    }
+    .surface-card-emphasis {
+      background-color: #161C2B; border: 1px solid #2E3A54; border-radius: 10px;
+    }
+    @page { size: 1280px 720px; margin: 0; }
+    @media print {
+      body { height: auto !important; width: auto !important; overflow: visible !important; display: block !important; background: #0B0F17 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      header, footer, #overviewModal, #floatingNav { display: none !important; }
+      .stage-wrapper { display: block !important; padding: 0 !important; overflow: visible !important; }
+      .slide-canvas { width: 1280px !important; height: auto !important; border: none !important; border-radius: 0 !important; transform: none !important; overflow: visible !important; }
+      .slide { display: flex !important; width: 1280px !important; height: 720px !important; page-break-after: always !important; break-after: page !important; opacity: 1 !important; }
+    }
+  </style>
+</head>
+<body class="present-mode">
+  <!-- Top Header Bar (Press 'H' to show/hide) -->
+  <header class="w-full bg-[#0B0F17] border-b border-[#232C3F] px-5 py-2.5 flex items-center justify-between text-white z-30 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-md bg-[#161C2B] border border-[#2E3A54] flex items-center justify-center font-mono font-semibold text-xs text-[#F1F5F9]">NC</div>
+      <div>
+        <h1 class="text-sm font-semibold leading-tight text-[#F1F5F9]">NOVA Class</h1>
+        <p class="text-[11px] text-[#94A3B8]">Jeonju VISION University &middot; 15-Slide Conference Presentation</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="changeSlide(-1)" id="prevBtn" class="px-3.5 py-1.5 rounded-md bg-[#111622] hover:bg-[#161C2B] border border-[#232C3F] text-xs font-medium text-[#E2E8F0]">Prev</button>
+      <div class="px-3 py-1.5 rounded-md bg-[#111622] border border-[#232C3F] font-mono text-xs text-[#F1F5F9]"><span id="slideCounter">1</span> <span class="text-[#64748B]">/ 15</span></div>
+      <button onclick="changeSlide(1)" id="nextBtn" class="px-3.5 py-1.5 rounded-md bg-[#3B82F6] hover:bg-[#2563EB] text-xs font-medium text-white">Next</button>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleScript()" class="px-3 py-1.5 rounded-md bg-[#111622] hover:bg-[#161C2B] border border-[#232C3F] text-xs font-medium text-[#CBD5E1]">Script</button>
+      <button onclick="toggleOverview()" class="px-3 py-1.5 rounded-md bg-[#111622] hover:bg-[#161C2B] border border-[#232C3F] text-xs font-medium text-[#CBD5E1]">Overview</button>
+      <button onclick="downloadHTML()" class="px-3 py-1.5 rounded-md bg-[#161C2B] hover:bg-[#1E293B] border border-[#2E3A54] text-xs font-medium text-[#F1F5F9]">Download HTML</button>
+      <button onclick="safePrint()" class="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-xs font-medium text-white">Save PDF</button>
+    </div>
+  </header>
+
+  <main id="stageWrapper" class="stage-wrapper">
+    <div id="slideCanvas" class="slide-canvas">
+      <!-- Slide 1: Title & Introduction -->
+      <section class="slide active" data-title="Title & Introduction">
+        <div class="flex items-center justify-between border-b border-[#232C3F] pb-3.5">
+          <span class="text-xs font-medium text-[#CBD5E1]">Academic Conference Presentation</span>
+          <span class="text-xs font-mono text-[#94A3B8]">01 / 15</span>
+        </div>
+        <div class="my-auto max-w-4xl">
+          <p class="text-sm font-medium text-[#3B82F6] mb-3">NOVA Class &mdash; Multilingual AI Learning Ecosystem</p>
+          <h1 class="text-[46px] font-bold leading-[1.15] tracking-tight text-[#F8FAFC] mb-8">
+            Design and Implementation of a Multilingual AI-Based Learning Platform for International Students
+          </h1>
+          <div class="grid grid-cols-3 gap-4 mt-6">
+            <div class="surface-card p-5">
+              <p class="text-xs text-[#94A3B8]">First Author</p>
+              <p class="text-lg font-semibold text-[#F1F5F9] mt-1">Naw Victoria Ye Than</p>
+              <p class="text-xs font-mono text-[#94A3B8] mt-1">nawvictoria1326@gmail.com</p>
+            </div>
+            <div class="surface-card p-5">
+              <p class="text-xs text-[#94A3B8]">Co-Author</p>
+              <p class="text-lg font-semibold text-[#F1F5F9] mt-1">Jin Soo Chang</p>
+              <p class="text-xs font-mono text-[#94A3B8] mt-1">jschang1@naver.com</p>
+            </div>
+            <div class="surface-card-emphasis p-5">
+              <p class="text-xs text-[#CBD5E1]">Corresponding Author</p>
+              <p class="text-lg font-semibold text-[#F8FAFC] mt-1">Prof. Sook Youn Kwon</p>
+              <p class="text-xs font-mono text-[#CBD5E1] mt-1">kwonsy@jvision.ac.kr</p>
+            </div>
+          </div>
+        </div>
+        <div class="pt-3.5 border-t border-[#232C3F] flex items-center justify-between text-xs text-[#94A3B8]">
+          <span>Dept. of Computer Engineering, Jeonju VISION University, Republic of Korea</span>
+          <span class="font-mono text-[#CBD5E1]">Supported by ANCHOR Program (2026-ANCHOR-13-JVU)</span>
+        </div>
+      </section>
+
+      <!-- Slide 2: Background & Problem Statement -->
+      <section class="slide" data-title="Background & Problem Statement">
+        <div class="flex items-center justify-between border-b border-[#232C3F] pb-3">
+          <div>
+            <p class="text-xs font-medium text-[#3B82F6]">Section 1 &middot; Problem Space</p>
+            <h2 class="text-[30px] font-bold tracking-tight text-[#F8FAFC] mt-0.5">Triple Academic Friction for International Students</h2>
+          </div>
+          <span class="text-xs font-mono text-[#94A3B8]">02 / 15</span>
+        </div>
+        <div class="flex-1 flex flex-col justify-center gap-4 py-2">
+          <div class="grid grid-cols-12 gap-5 items-stretch">
+            <div class="col-span-5 surface-card-emphasis p-5 flex flex-col justify-between">
+              <div>
+                <p class="text-[11px] font-mono uppercase tracking-wider text-[#3B82F6]">Overlapping Bottleneck</p>
+                <h3 class="text-lg font-semibold text-[#F8FAFC] mt-1">Simultaneous Cognitive Load</h3>
+                <p class="text-xs text-[#CBD5E1] leading-relaxed mt-1.5">
+                  International students in Korea must navigate technical major courses, Korean proficiency exams, and coding labs at the same time.
+                </p>
+              </div>
+              <div class="my-3 py-3 px-2 rounded-lg bg-[#0B0F17]/90 border border-[#232C3F] flex items-center justify-center">
+                <svg viewBox="0 0 280 156" class="w-full max-w-[270px] h-auto" aria-label="Three overlapping academic challenges">
+                  <circle cx="140" cy="54" r="44" fill="#3B82F6" fill-opacity="0.16" stroke="#3B82F6" stroke-width="1.5" />
+                  <circle cx="96" cy="108" r="44" fill="#6366F1" fill-opacity="0.16" stroke="#6366F1" stroke-width="1.5" />
+                  <circle cx="184" cy="108" r="44" fill="#10B981" fill-opacity="0.14" stroke="#10B981" stroke-width="1.5" />
+                  <text x="140" y="42" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="600">Major Courses</text>
+                  <text x="140" y="55" text-anchor="middle" fill="#94A3B8" font-size="8.5">(Korean PDFs)</text>
+                  <text x="80" y="114" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="600">TOPIK II</text>
+                  <text x="80" y="126" text-anchor="middle" fill="#94A3B8" font-size="8.5">(Graduation)</text>
+                  <text x="200" y="114" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="600">Coding Labs</text>
+                  <text x="200" y="126" text-anchor="middle" fill="#94A3B8" font-size="8.5">(Syntax &amp; Bugs)</text>
+                  <circle cx="140" cy="90" r="17" fill="#0B0F17" stroke="#3B82F6" stroke-width="1.5" />
+                  <text x="140" y="93.5" text-anchor="middle" fill="#3B82F6" font-size="8.5" font-weight="700" font-family="JetBrains Mono, monospace">3x</text>
+                </svg>
+              </div>
+              <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-[#2E3A54] text-center">
+                <div><p class="text-sm font-bold text-[#F8FAFC]">4 Langs</p><p class="text-[10px] text-[#94A3B8]">KO/EN/MY/VI</p></div>
+                <div><p class="text-sm font-bold text-[#F8FAFC]">TOPIK II</p><p class="text-[10px] text-[#94A3B8]">Graduation Req.</p></div>
+                <div><p class="text-sm font-bold text-[#3B82F6]">0% Leak</p><p class="text-[10px] text-[#94A3B8]">Hint Target</p></div>
+              </div>
+            </div>
+            <div class="col-span-7 flex flex-col justify-between gap-3">
+              <div class="surface-card p-4 flex-1 flex flex-col justify-between gap-1.5">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="px-2 py-0.5 rounded bg-[#161C2B] border border-[#2E3A54] font-mono text-[11px] font-semibold text-[#3B82F6]">01</span>
+                    <h3 class="text-base font-semibold text-[#F1F5F9]">Korean-Medium Major Coursework Barrier</h3>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-[#0B0F17] border border-[#232C3F] text-[10px] font-mono text-[#60A5FA] shrink-0">AI Professor</span>
+                </div>
+                <p class="text-xs text-[#94A3B8] leading-relaxed pl-9">Dense Korean PDF lecture slides slow technical comprehension without native-language explanations and audio guidance.</p>
+              </div>
+              <div class="surface-card p-4 flex-1 flex flex-col justify-between gap-1.5">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="px-2 py-0.5 rounded bg-[#161C2B] border border-[#2E3A54] font-mono text-[11px] font-semibold text-[#3B82F6]">02</span>
+                    <h3 class="text-base font-semibold text-[#F1F5F9]">Parallel TOPIK II Graduation Pressure</h3>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-[#0B0F17] border border-[#232C3F] text-[10px] font-mono text-[#60A5FA] shrink-0">K-Mate RAG</span>
+                </div>
+                <p class="text-xs text-[#94A3B8] leading-relaxed pl-9">Static past exam PDFs lack adaptive routing, instant rubric feedback, and multilingual scaffolding.</p>
+              </div>
+              <div class="surface-card p-4 flex-1 flex flex-col justify-between gap-1.5">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="px-2 py-0.5 rounded bg-[#161C2B] border border-[#2E3A54] font-mono text-[11px] font-semibold text-[#3B82F6]">03</span>
+                    <h3 class="text-base font-semibold text-[#F1F5F9]">Syntax Errors &amp; Solution Leakage</h3>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-[#0B0F17] border border-[#232C3F] text-[10px] font-mono text-[#60A5FA] shrink-0">Coding Coach</span>
+                </div>
+                <p class="text-xs text-[#94A3B8] leading-relaxed pl-9">Unconstrained AI chatbots hand over full copy-paste code instead of guiding students through root causes.</p>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="surface-card px-4 py-2.5 flex items-center justify-between gap-3">
+              <div><p class="text-[11px] font-semibold text-[#F1F5F9]">Fragmented Workflow</p><p class="text-[11px] text-[#94A3B8]">Separate apps for slides, exams &amp; code.</p></div>
+              <span class="text-[10px] font-mono text-[#64748B]">GAP</span>
+            </div>
+            <div class="surface-card px-4 py-2.5 flex items-center justify-between gap-3">
+              <div><p class="text-[11px] font-semibold text-[#F1F5F9]">Low-Resource Neglect</p><p class="text-[11px] text-[#94A3B8]">MY &amp; VI support often fails silently.</p></div>
+              <span class="text-[10px] font-mono text-rose-400">RISK</span>
+            </div>
+            <div class="surface-card-emphasis px-4 py-2.5 flex items-center justify-between gap-3">
+              <div><p class="text-[11px] font-semibold text-[#F8FAFC]">NOVA Class Approach</p><p class="text-[11px] text-[#CBD5E1]">1 platform, 4 languages, hybrid AI.</p></div>
+              <span class="text-[10px] font-mono text-[#3B82F6]">SOLUTION</span>
+            </div>
+          </div>
+        </div>
+        <div class="text-xs text-[#64748B] flex justify-between pt-2 border-t border-[#232C3F]">
+          <span>Section 1 &middot; Introduction</span><span>NOVA Class</span>
+        </div>
+      </section>
+
+      <!-- Slide 3: Research Objectives & Related Work -->
+      <section class="slide" data-title="Research Objectives">
+        <div class="flex items-center justify-between border-b border-[#232C3F] pb-3">
+          <div>
+            <p class="text-xs font-medium text-[#3B82F6]">Section 2 &middot; Related Work</p>
+            <h2 class="text-[30px] font-bold tracking-tight text-[#F8FAFC] mt-0.5">Research Objectives &amp; Related Work</h2>
+          </div>
+          <span class="text-xs font-mono text-[#94A3B8]">03 / 15</span>
+        </div>
+        <div class="flex-1 flex flex-col justify-center gap-4 py-2">
+          <div class="grid grid-cols-12 gap-5 items-stretch">
+            <div class="col-span-6 surface-card p-5 flex flex-col justify-between gap-3">
+              <div>
+                <p class="text-[11px] font-mono uppercase tracking-wider text-[#94A3B8]">Prior Literature Foundations</p>
+                <h3 class="text-lg font-semibold text-[#F8FAFC] mt-0.5">Key Gaps Identified in Existing Studies</h3>
+              </div>
+              <div class="space-y-2.5 flex-1 flex flex-col justify-center">
+                <div class="p-3 rounded-lg bg-[#0B0F17] border border-[#232C3F]">
+                  <p class="text-xs font-semibold text-[#F1F5F9]">[1] Kim (2025) &mdash; Adaptive AI Coding Tutors</p>
+                  <p class="text-[11px] text-[#94A3B8] mt-0.5">Strong in English/Korean, but lacks low-resource multilingual scaffolding.</p>
+                </div>
+                <div class="p-3 rounded-lg bg-[#0B0F17] border border-[#232C3F]">
+                  <p class="text-xs font-semibold text-[#F1F5F9]">[2] Javanbakht &amp; Ong (2025) &mdash; Multilingual Support</p>
+                  <p class="text-[11px] text-[#94A3B8] mt-0.5">Translating directly can cause over-reliance unless paired with guided hints.</p>
+                </div>
+                <div class="p-3 rounded-lg bg-[#0B0F17] border border-[#232C3F]">
+                  <p class="text-xs font-semibold text-[#F1F5F9]">[3] Gavoille et al. (2026) &mdash; Voice Cloning in EdTech</p>
+                  <p class="text-[11px] text-[#94A3B8] mt-0.5">Familiar instructor voices boost engagement and listening retention.</p>
+                </div>
+                <div class="p-3 rounded-lg bg-[#0B0F17] border border-[#232C3F]">
+                  <p class="text-xs font-semibold text-[#F1F5F9]">[4] Roest et al. (2024) &mdash; Next-Step Socratic Hints</p>
+                  <p class="text-[11px] text-[#94A3B8] mt-0.5">Structured progressive hints reduce copy-paste cheating in CS1 labs.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-span-6 surface-card-emphasis p-5 flex flex-col justify-between gap-3">
+              <div>
+                <p class="text-[11px] font-mono uppercase tracking-wider text-[#3B82F6]">Research Objectives</p>
+                <h3 class="text-lg font-semibold text-[#F8FAFC] mt-0.5">NOVA Class Contributions</h3>
+              </div>
+              <div class="space-y-3 flex-1 flex flex-col justify-center">
+                <div class="p-3.5 rounded-lg bg-[#0B0F17]/90 border border-[#2E3A54] flex items-start gap-3">
+                  <span class="px-2 py-0.5 rounded bg-[#161C2B] font-mono text-[11px] font-semibold text-[#3B82F6] shrink-0">R1</span>
+                  <div>
+                    <p class="text-sm font-semibold text-[#F8FAFC]">4-Language Accessible UI</p>
+                    <p class="text-[11px] text-[#CBD5E1] mt-0.5">Full interface and explanations across Korean (KO), English (EN), Burmese (MY), and Vietnamese (VI).</p>
+                  </div>
+                </div>
+                <div class="p-3.5 rounded-lg bg-[#0B0F17]/90 border border-[#2E3A54] flex items-start gap-3">
+                  <span class="px-2 py-0.5 rounded bg-[#161C2B] font-mono text-[11px] font-semibold text-[#3B82F6] shrink-0">R2</span>
+                  <div>
+                    <p class="text-sm font-semibold text-[#F8FAFC]">3 Integrated AI Learning Modules</p>
+                    <p class="text-[11px] text-[#CBD5E1] mt-0.5">Unifies AI Professor (voice-cloned PDFs), K-Mate (TOPIK II RAG), and Socratic Coding Coach.</p>
+                  </div>
+                </div>
+                <div class="p-3.5 rounded-lg bg-[#0B0F17]/90 border border-[#2E3A54] flex items-start gap-3">
+                  <span class="px-2 py-0.5 rounded bg-[#161C2B] font-mono text-[11px] font-semibold text-[#3B82F6] shrink-0">R3</span>
+                  <div>
+                    <p class="text-sm font-semibold text-[#F8FAFC]">Empirical Hybrid LLM Benchmark</p>
+                    <p class="text-[11px] text-[#CBD5E1] mt-0.5">3,650 total API calls evaluating accuracy, latency, Burmese fidelity, and anti-cheat leakage.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-[#2E3A54] text-center">
+                <div><p class="text-sm font-bold font-mono text-[#F8FAFC]">2,550</p><p class="text-[10px] text-[#94A3B8]">Cloud Calls</p></div>
+                <div><p class="text-sm font-bold font-mono text-[#3B82F6]">1,100</p><p class="text-[10px] text-[#94A3B8]">Baseline Calls</p></div>
+                <div><p class="text-sm font-bold font-mono text-emerald-400">0 Errors</p><p class="text-[10px] text-[#94A3B8]">Reliability</p></div>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="surface-card px-4 py-2.5 flex items-center justify-between gap-3">
+              <div><p class="text-[11px] font-semibold text-[#F1F5F9]">Literature Gap</p><p class="text-[11px] text-[#94A3B8]">Tools rarely combine slides, TOPIK, &amp; code.</p></div>
+              <span class="text-[10px] font-mono text-[#64748B]">GAP</span>
+            </div>
+            <div class="surface-card px-4 py-2.5 flex items-center justify-between gap-3">
+              <div><p class="text-[11px] font-semibold text-[#F1F5F9]">Pedagogical Guardrails</p><p class="text-[11px] text-[#94A3B8]">Guided hints prevent direct answer copying.</p></div>
+              <span class="text-[10px] font-mono text-[#3B82F6]">SAFETY</span>
+            </div>
+            <div class="surface-card-emphasis px-4 py-2.5 flex items-center justify-between gap-3">
+              <div><p class="text-[11px] font-semibold text-[#F8FAFC]">Data-Driven Routing</p><p class="text-[11px] text-[#CBD5E1]">Matches the best LLM to each language &amp; task.</p></div>
+              <span class="text-[10px] font-mono text-emerald-400">NOVA</span>
+            </div>
+          </div>
+        </div>
+        <div class="text-xs text-[#64748B] flex justify-between pt-2 border-t border-[#232C3F]">
+          <span>Section 2 &middot; Related Work</span><span>NOVA Class</span>
+        </div>
+      </section>
+
+      <!-- Slide 4: NOVA Class System Overview -->
+      <section class="slide" data-title="NOVA Class System Overview">
+        <div class="flex items-center justify-between border-b border-[#232C3F] pb-3">
+          <div>
+            <p class="text-xs font-medium text-[#3B82F6]">Section 3 &middot; Multilingual Experience</p>
+            <h2 class="text-[30px] font-bold tracking-tight text-[#F8FAFC] mt-0.5">NOVA Class System Overview (4-Language UI)</h2>
+          </div>
+          <span class="text-xs font-mono text-[#94A3B8]">04 / 15</span>
+        </div>
+        <div class="flex-1 flex flex-col justify-center gap-4 py-2">
+          <div class="grid grid-cols-4 gap-3 text-center">
+            <div class="surface-card py-2.5 px-3 flex items-center justify-center gap-2"><span class="px-1.5 py-0.5 rounded bg-[#161C2B] font-mono text-[10px] text-[#3B82F6]">KO</span><span class="text-sm font-medium text-[#F1F5F9]">한국어</span></div>
+            <div class="surface-card py-2.5 px-3 flex items-center justify-center gap-2"><span class="px-1.5 py-0.5 rounded bg-[#161C2B] font-mono text-[10px] text-[#3B82F6]">EN</span><span class="text-sm font-medium text-[#F1F5F9]">English</span></div>
+            <div class="surface-card py-2.5 px-3 flex items-center justify-center gap-2"><span class="px-1.5 py-0.5 rounded bg-[#161C2B] font-mono text-[10px] text-[#3B82F6]">MY</span><span class="text-sm font-medium text-[#F1F5F9]">မြန်မာ</span></div>
+            <div class="surface-card py-2.5 px-3 flex items-center justify-center gap-2"><span class="px-1.5 py-0.5 rounded bg-[#161C2B] font-mono text-[10px] text-[#3B82F6]">VI</span><span class="text-sm font-medium text-[#F1F5F9]">Tiếng Việt</span></div>
+          </div>
+          <div class="grid grid-cols-3 gap-5 items-stretch">
+            <div class="surface-card p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2 py-0.5 rounded bg-[#161C2B] border border-[#2E3A54] font-mono text-[11px] font-semibold text-[#3B82F6]">Module 01</span>
+                  <span class="text-[10px] font-mono text-[#94A3B8]">MAJOR COURSES</span>
+                </div>
+                <h3 class="text-lg font-semibold text-[#F8FAFC]">AI Professor</h3>
+                <p class="text-xs text-[#94A3B8] mt-1.5 leading-relaxed">Translates and explains Korean PDF lecture slides page-by-page with consented instructor voice cloning.</p>
+                <ul class="mt-3 space-y-1.5 text-[11px] text-[#CBD5E1]">
+                  <li>&bull; Slide formulas &amp; code breakdowns</li>
+                  <li>&bull; ElevenLabs + Azure Burmese TTS</li>
+                  <li>&bull; Instant replay &amp; script view</li>
+                </ul>
+              </div>
+              <div class="pt-3 border-t border-[#232C3F] text-[11px] font-mono text-[#60A5FA]">KO / EN / MY / VI Audio</div>
+            </div>
+            <div class="surface-card-emphasis p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2 py-0.5 rounded bg-[#0B0F17] border border-[#2E3A54] font-mono text-[11px] font-semibold text-[#3B82F6]">Module 02</span>
+                  <span class="text-[10px] font-mono text-[#94A3B8]">TOPIK II PREP</span>
+                </div>
+                <h3 class="text-lg font-semibold text-[#F8FAFC]">K-Mate TOPIK Tutor</h3>
+                <p class="text-xs text-[#CBD5E1] mt-1.5 leading-relaxed">Generates grounded TOPIK II practice drills powered by ChromaDB vector RAG and an anti-repetition question bank.</p>
+                <ul class="mt-3 space-y-1.5 text-[11px] text-[#CBD5E1]">
+                  <li>&bull; Official 91st, 96th, 102nd corpus</li>
+                  <li>&bull; Grammar weakness profiling</li>
+                  <li>&bull; Instant rubric feedback</li>
+                </ul>
+              </div>
+              <div class="pt-3 border-t border-[#2E3A54] text-[11px] font-mono text-[#60A5FA]">Claude Sonnet 5.5 (1,115 ms)</div>
+            </div>
+            <div class="surface-card p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2 py-0.5 rounded bg-[#161C2B] border border-[#2E3A54] font-mono text-[11px] font-semibold text-[#3B82F6]">Module 03</span>
+                  <span class="text-[10px] font-mono text-[#94A3B8]">CS LABS</span>
+                </div>
+                <h3 class="text-lg font-semibold text-[#F8FAFC]">Coding Coach</h3>
+                <p class="text-xs text-[#94A3B8] mt-1.5 leading-relaxed">Isolated code execution sandbox supporting Python, Java, C, and SQL with a 3-stage Socratic hint ladder.</p>
+                <ul class="mt-3 space-y-1.5 text-[11px] text-[#CBD5E1]">
+                  <li>&bull; Error location &rarr; root cause &rarr; next step</li>
+                  <li>&bull; Strict anti-cheat solution guardrails</li>
+                  <li>&bull; Multilingual debugging hints</li>
+                </ul>
+              </div>
+              <div class="pt-3 border-t border-[#232C3F] text-[11px] font-mono text-emerald-400">GPT-6.3 Astra (0% Leak)</div>
+            </div>
+          </div>
+          <div class="surface-card px-5 py-3 flex items-center justify-between text-xs">
+            <span class="text-[#CBD5E1]"><strong class="text-[#F8FAFC]">Unified Learner Account:</strong> Single sign-on connects lecture progress, TOPIK weakness history, and coding sandbox submissions.</span>
+            <span class="font-mono text-[#3B82F6] shrink-0 ml-4">MySQL / TiDB Cloud</span>
+          </div>
+        </div>
+        <div class="text-xs text-[#64748B] flex justify-between pt-2 border-t border-[#232C3F]">
+          <span>Section 3 &middot; System Overview</span><span>NOVA Class</span>
+        </div>
+      </section>
+
+      <!-- Slide 5: 5-Tier Modular System Architecture -->
+      <section class="slide" data-title="System Architecture">
+        <div class="flex items-center justify-between border-b border-[#232C3F] pb-3">
+          <div>
+            <p class="text-xs font-medium text-[#3B82F6]">Section 4 &middot; Software Engineering</p>
+            <h2 class="text-[30px] font-bold tracking-tight text-[#F8FAFC] mt-0.5">5-Tier Modular System Architecture</h2>
+          </div>
+          <span class="text-xs font-mono text-[#94A3B8]">05 / 15</span>
+        </div>
+        <div class="flex-1 flex flex-col justify-center gap-3.5 py-2">
+          <div class="surface-card p-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <span class="px-2.5 py-1 rounded bg-[#161C2B] border border-[#2E3A54] font-mono text-xs font-bold text-[#3B82F6]">Tier 1</span>
+              <div>
+                <h3 class="text-sm font-semibold text-[#F8FAFC]">Web Client (Frontend Layer)</h3>
+                <p class="text-xs text-[#94A3B8] mt-0.5">React 19 &middot; Vite &middot; Tailwind CSS &middot; 4-Language UI (KO / EN / MY / VI) &middot; Interactive PDF &amp; Code Editor</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-mono text-[#CBD5E1] shrink-0">HTTPS / JSON</span>
+          </div>
+          <div class="text-center text-[#3B82F6] font-mono text-xs leading-none">&darr; REST API &amp; JWT Authentication &darr;</div>
+          <div class="surface-card-emphasis p-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <span class="px-2.5 py-1 rounded bg-[#0B0F17] border border-[#3B82F6]/60 font-mono text-xs font-bold text-[#3B82F6]">Tier 2</span>
+              <div>
+                <h3 class="text-sm font-semibold text-[#F8FAFC]">Application Server (Node.js / Express 5 API Gateway)</h3>
+                <div class="flex flex-wrap gap-2 mt-1.5 text-[11px] font-mono text-[#CBD5E1]">
+                  <span class="px-2 py-0.5 rounded bg-[#0B0F17] border border-[#232C3F]">Auth &amp; LMS</span>
+                  <span class="px-2 py-0.5 rounded bg-[#0B0F17] border border-[#232C3F]">AI Hybrid Router</span>
+                  <span class="px-2 py-0.5 rounded bg-[#0B0F17] border border-[#232C3F]">TTS Proxy Cache</span>
+                  <span class="px-2 py-0.5 rounded bg-[#0B0F17] border border-[#232C3F]">Code Sandbox</span>
+                </div>
+              </div>
+            </div>
+            <span class="text-[11px] font-mono text-emerald-400 shrink-0">Core Orchestrator</span>
+          </div>
+          <div class="grid grid-cols-3 gap-4 text-center text-[#3B82F6] font-mono text-xs leading-none">
+            <span>&darr; SQL / File I/O</span><span>&darr; Internal HTTP</span><span>&darr; External HTTPS</span>
+          </div>
+          <div class="grid grid-cols-3 gap-4 items-stretch">
+            <div class="surface-card p-4 flex flex-col justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-mono text-[#3B82F6]">TIER 3 &middot; STORAGE</span>
+                <h3 class="text-sm font-semibold text-[#F8FAFC] mt-1">Relational &amp; File Storage</h3>
+                <p class="text-xs text-[#94A3B8] mt-1">MySQL / TiDB Cloud for users, TOPIK bank, weakness profiles, &amp; server PDF storage.</p>
+              </div>
+              <span class="text-[10px] font-mono text-[#64748B] pt-2 border-t border-[#232C3F]">ACID &middot; Backups</span>
+            </div>
+            <div class="surface-card p-4 flex flex-col justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-mono text-[#3B82F6]">TIER 4 &middot; INTERNAL AI</span>
+                <h3 class="text-sm font-semibold text-[#F8FAFC] mt-1">FastAPI &amp; Vector RAG</h3>
+                <p class="text-xs text-[#94A3B8] mt-1">FastAPI &times; 2 microservices powering PDF parsing and ChromaDB semantic exam retrieval.</p>
+              </div>
+              <span class="text-[10px] font-mono text-[#64748B] pt-2 border-t border-[#232C3F]">ChromaDB &middot; Python</span>
+            </div>
+            <div class="surface-card p-4 flex flex-col justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-mono text-[#3B82F6]">TIER 5 &middot; EXTERNAL APIS</span>
+                <h3 class="text-sm font-semibold text-[#F8FAFC] mt-1">LLM &amp; Speech Services</h3>
+                <p class="text-xs text-[#94A3B8] mt-1">FactChat Gateway (Claude, GPT-6.3, Gemini), OpenAI, ElevenLabs Voice, Azure MY TTS.</p>
+              </div>
+              <span class="text-[10px] font-mono text-[#64748B] pt-2 border-t border-[#232C3F]">Hybrid Fallback</span>
+            </div>
+          </div>
+        </div>
+        <div class="text-xs text-[#64748B] flex justify-between pt-2 border-t border-[#232C3F]">
+          <span>Section 3.1 &middot; System Architecture</span><span>NOVA Class</span>
+        </div>
+      </section>
+
+      <!-- Slide 6: Core Module 1 — AI Professor -->
+      <section class="slide" data-title="Core Module 1 — AI Professor">
+        <div class="flex items-center justify-between border-b border-[#232C3F] pb-3">
+          <div>
+            <p class="text-xs font-medium text-[#3B82F6]">Section 5 &middot; Lecture Synthesis</p>
+            <h2 class="text-[30px] font-bold tracking-tight text-[#F8FAFC] mt-0.5">Core Module 1 &mdash; AI Professor</h2>
+          </div>
+          <span class="text-xs font-mono text-[#94A3B8]">06 / 15</span>
+        </div>
+        <div class="flex-1 flex flex-col justify-center gap-4 py-2">
+          <div class="grid grid-cols-12 gap-5 items-stretch">
+            <div class="col-span-6 flex flex-col justify-between gap-3.5">
+              <div class="surface-card p-5 flex-1 flex flex-col justify-between gap-2">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="px-2 py-0.5 rounded bg-[#161C2B] font-mono text-[10px] text-[#3B82F6]">01 &middot; COMPREHENSION</span>
+                    <span class="text-[10px] font-mono text-[#94A3B8]">PDF PARSER</span>
+                  </div>
+                  <h3 class="text-lg font-semibold text-[#F8FAFC] mt-2">Page-Level PDF Explanation</h3>
+                  <p class="text-xs text-[#94A3B8] mt-1 leading-relaxed">Extracts Korean text, mathematical formulas, and embedded code snippets slide-by-slide and rewrites them pedagogically in KO, EN, MY, or VI.</p>
+                </div>
+                <div class="pt-2 border-t border-[#232C3F] text-[11px] font-mono text-[#60A5FA]">Context-aware per-slide scripts</div>
+              </div>
+              <div class="surface-card p-5 flex-1 flex flex-col justify-between gap-2">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="px-2 py-0.5 rounded bg-[#161C2B] font-mono text-[10px] text-[#3B82F6]">02 &middot; ETHICS &amp; TRUST</span>
+                    <span class="text-[10px] font-mono text-emerald-400">CONSENTED</span>
+                  </div>
+                  <h3 class="text-lg font-semibold text-[#F8FAFC] mt-2">Consented Instructor Voice Cloning</h3>
+                  <p class="text-xs text-[#94A3B8] mt-1 leading-relaxed">Each professor's voice profile is strictly scoped to their own uploaded lecture materials, improving familiarity and accessibility.</p>
+                </div>
+                <div class="pt-2 border-t border-[#232C3F] text-[11px] font-mono text-emerald-400">Strict per-instructor access control</div>
+              </div>
+            </div>
+            <div class="col-span-6 surface-card-emphasis p-5 flex flex-col justify-between gap-3.5">
+              <div>
+                <p class="text-[11px] font-mono uppercase tracking-wider text-[#3B82F6]">Audio Synthesis Pipeline</p>
+                <h3 class="text-xl font-semibold text-[#F8FAFC] mt-1">From Raw Slide PDF to Multilingual Audio</h3>
+              </div>
+              <div class="space-y-3 flex-1 flex flex-col justify-center">
+                <div class="p-3.5 rounded-lg bg-[#0B0F17] border border-[#232C3F] flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-full bg-[#161C2B] border border-[#3B82F6]/60 font-mono text-xs font-bold text-[#3B82F6] flex items-center justify-center shrink-0">1</span>
+                  <div><p class="text-xs font-semibold text-[#F8FAFC]">Slide Context Extraction</p><p class="text-[11px] text-[#94A3B8]">FastAPI parses text, tables, formulas, &amp; code blocks.</p></div>
+                </div>
+                <div class="p-3.5 rounded-lg bg-[#0B0F17] border border-[#232C3F] flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-full bg-[#161C2B] border border-[#3B82F6]/60 font-mono text-xs font-bold text-[#3B82F6] flex items-center justify-center shrink-0">2</span>
+                  <div><p class="text-xs font-semibold text-[#F8FAFC]">Multilingual Script Generation</p><p class="text-[11px] text-[#94A3B8]">Spoken-style tutoring script in KO / EN / MY / VI.</p></div>
+                </div>
+                <div class="p-3.5 rounded-lg bg-[#0B0F17] border border-[#2E3A54] flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-full bg-[#161C2B] border border-emerald-500/60 font-mono text-xs font-bold text-emerald-400 flex items-center justify-center shrink-0">3</span>
+                  <div><p class="text-xs font-semibold text-[#F8FAFC]">Dual-Engine Voice Synthesis</p><p class="text-[11px] text-[#94A3B8]">ElevenLabs (KO/EN/VI) + Azure Neural TTS (Burmese MY).</p></div>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-[#2E3A54] text-center">
+                <div><p class="text-sm font-bold font-mono text-[#F8FAFC]">ElevenLabs</p><p class="text-[10px] text-[#94A3B8]">KO / EN / VI Cloned</p></div>
+                <div><p class="text-sm font-bold font-mono text-[#3B82F6]">Azure TTS</p><p class="text-[10px] text-[#94A3B8]">Burmese (MY) Voice</p></div>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="surface-card px-4 py-2.5 flex items-center justify-between"><span class="text-[11px] text-[#CBD5E1]"><strong class="text-[#F8FAFC]">Audio Caching:</strong> Reuses generated MP3s</span><span class="text-[10px] font-mono text-[#3B82F6]">FAST</span></div>
+            <div class="surface-card px-4 py-2.5 flex items-center justify-between"><span class="text-[11px] text-[#CBD5E1]"><strong class="text-[#F8FAFC]">Low-Resource Fallback:</strong> Native MY voice</span><span class="text-[10px] font-mono text-emerald-400">AZURE</span></div>
+            <div class="surface-card-emphasis px-4 py-2.5 flex items-center justify-between"><span class="text-[11px] text-[#CBD5E1]"><strong class="text-[#F8FAFC]">Consent Scoped:</strong> Instructor-owned only</span><span class="text-[10px] font-mono text-[#F1F5F9]">ETHICAL</span></div>
+          </div>
+        </div>
+        <div class="text-xs text-[#64748B] flex justify-between pt-2 border-t border-[#232C3F]">
+          <span>Section 3.2 &middot; AI Professor</span><span>NOVA Class</span>
+        </div>
+      </section>
+
+      <!-- Slide 7: Core Module 2 — K-Mate Korean Tutor -->
+      <section class="slide" data-title="Core Module 2 — K-Mate">
+        <div class="flex items-center justify-between border-b border-[#232C3F] pb-3">
+          <div>
+            <p class="text-xs font-medium text-[#3B82F6]">Section 6 &middot; RAG Language Tutor</p>
+            <h2 class="text-[30px] font-bold tracking-tight text-[#F8FAFC] mt-0.5">Core Module 2 &mdash; K-Mate Korean Tutor</h2>
+          </div>
+          <span class="text-xs font-mono text-[#94A3B8]">07 / 15</span>
+        </div>
+        <div class="flex-1 flex flex-col justify-center gap-4 py-2">
+          <div class="grid grid-cols-12 gap-5 items-stretch">
+            <div class="col-span-6 surface-card-emphasis p-5 flex flex-col justify-between gap-3.5">
+              <div>
+                <p class="text-[11px] font-mono uppercase tracking-wider text-[#3B82F6]">Grounded Exam Knowledge</p>
+                <h3 class="text-xl font-semibold text-[#F8FAFC] mt-1">Official TOPIK II Corpus</h3>
+                <p class="text-xs text-[#CBD5E1] mt-1.5 leading-relaxed">
+                  Indexed authentic reading passages, vocabulary, and grammar rubrics directly into ChromaDB to prevent hallucinated questions and preserve official exam fidelity.
+                </p>
+              </div>
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="bg-[#0B0F17] p-3.5 rounded-lg border border-[#232C3F]"><p class="text-2xl font-bold text-[#F8FAFC]">91st</p><p class="text-[11px] text-[#94A3B8] mt-0.5">TOPIK II</p></div>
+                <div class="bg-[#0B0F17] p-3.5 rounded-lg border border-[#232C3F]"><p class="text-2xl font-bold text-[#F8FAFC]">96th</p><p class="text-[11px] text-[#94A3B8] mt-0.5">TOPIK II</p></div>
+                <div class="bg-[#0B0F17] p-3.5 rounded-lg border border-[#3B82F6]/60"><p class="text-2xl font-bold text-[#3B82F6]">102nd</p><p class="text-[11px] text-[#94A3B8] mt-0.5">TOPIK II</p></div>
+              </div>
+              <div class="bg-[#0B0F17]/90 border border-[#232C3F] rounded-lg p-3">
+                <p class="text-[10px] font-mono text-[#94A3B8] uppercase tracking-wider mb-2">Retrieval-Augmented Generation Flow</p>
+                <div class="flex items-center justify-between text-[11px] font-medium gap-2">
+                  <span class="px-2.5 py-1.5 rounded bg-[#111622] border border-[#232C3F] text-[#E2E8F0] flex-1 text-center">Exam PDFs</span>
+                  <span class="text-[#3B82F6] font-mono">&rarr;</span>
+                  <span class="px-2.5 py-1.5 rounded bg-[#111622] border border-[#3B82F6]/50 text-[#3B82F6] flex-1 text-center">ChromaDB</span>
+                  <span class="text-[#3B82F6] font-mono">&rarr;</span>
+                  <span class="px-2.5 py-1.5 rounded bg-[#111622] border border-emerald-500/40 text-emerald-300 flex-1 text-center">Grounded Drill</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-[#2E3A54] text-center">
+                <div><p class="text-sm font-bold text-[#F8FAFC]">100%</p><p class="text-[10px] text-[#94A3B8]">Exam Grounded</p></div>
+                <div><p class="text-sm font-bold text-[#F8FAFC]">4 Langs</p><p class="text-[10px] text-[#94A3B8]">KO/EN/MY/VI</p></div>
+                <div><p class="text-sm font-bold text-[#3B82F6]">1,115 ms</p><p class="text-[10px] text-[#94A3B8]">Claude TOPIK</p></div>
+              </div>
+            </div>
+            <div class="col-span-6 flex flex-col justify-between gap-3">
+              <div class="surface-card p-4 flex-1 flex flex-col justify-between gap-1.5">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="px-2 py-0.5 rounded bg-[#161C2B] border border-[#2E3A54] font-mono text-[11px] font-semibold text-[#3B82F6]">01</span>
+                    <h3 class="text-base font-semibold text-[#F1F5F9]">ChromaDB Vector RAG</h3>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-[#0B0F17] border border-[#232C3F] text-[10px] font-mono text-[#60A5FA] shrink-0">Vector DB</span>
+                </div>
+                <p class="text-xs text-[#94A3B8] leading-relaxed pl-9">Retrieves authentic reading passages, grammar rules, and distractor patterns matching the student's target TOPIK II level.</p>
+              </div>
+              <div class="surface-card p-4 flex-1 flex flex-col justify-between gap-1.5">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="px-2 py-0.5 rounded bg-[#161C2B] border border-[#2E3A54] font-mono text-[11px] font-semibold text-[#3B82F6]">02</span>
+                    <h3 class="text-base font-semibold text-[#F1F5F9]">Anti-Repetition MySQL Bank</h3>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-[#0B0F17] border border-[#232C3F] text-[10px] font-mono text-[#60A5FA] shrink-0">MySQL</span>
+                </div>
+                <p class="text-xs text-[#94A3B8] leading-relaxed pl-9">Tracks attempt counts per student and prioritizes unseen or weak question types for balanced daily practice.</p>
+              </div>
+              <div class="surface-card p-4 flex-1 flex flex-col justify-between gap-1.5">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="px-2 py-0.5 rounded bg-[#161C2B] border border-[#2E3A54] font-mono text-[11px] font-semibold text-[#3B82F6]">03</span>
+                    <h3 class="text-base font-semibold text-[#F1F5F9]">Weakness Profile Analytics</h3>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-[#0B0F17] border border-[#232C3F] text-[10px] font-mono text-[#60A5FA] shrink-0">Adaptive</span>
+                </div>
+                <p class="text-xs text-[#94A3B8] leading-relaxed pl-9">Logs granular error patterns across grammar categories to automatically adapt future drill difficulty and explanations.</p>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="surface-card px-4 py-2.5 flex items-center justify-between gap-3">
+              <div><p class="text-[11px] font-semibold text-[#F1F5F9]">Zero Hallucination Goal</p><p class="text-[11px] text-[#94A3B8]">Anchored to official TOPIK II exams.</p></div>
+              <span class="text-[10px] font-mono text-emerald-400">VERIFIED</span>
+            </div>
+            <div class="surface-card px-4 py-2.5 flex items-center justify-between gap-3">
+              <div><p class="text-[11px] font-semibold text-[#F1F5F9]">Low-Resource Ready</p><p class="text-[11px] text-[#94A3B8]">100% MY drill format on Claude.</p></div>
+              <span class="text-[10px] font-mono text-[#3B82F6]">MY / VI</span>
+            </div>
+            <div class="surface-card-emphasis px-4 py-2.5 flex items-center justify-between gap-3">
+              <div><p class="text-[11px] font-semibold text-[#F8FAFC]">Personalized Pacing</p><p class="text-[11px] text-[#CBD5E1]">Adapts drills to each learner's gaps.</p></div>
+              <span class="text-[10px] font-mono text-[#60A5FA]">ADAPTIVE</span>
+            </div>
+          </div>
+        </div>
+        <div class="text-xs text-[#64748B] flex justify-between pt-2 border-t border-[#232C3F]">
+          <span>Section 3.3 &middot; K-Mate</span><span>NOVA Class</span>
+        </div>
+      </section>
+
+      <!-- Slide 8: Core Module 3 — Hint-Based Coding Coach -->
+      <section class="slide" data-title="Core Module 3 — Coding Coach">
+        <div class="flex items-center justify-between border-b border-[#232C3F] pb-3">
+          <div>
+            <p class="text-xs font-medium text-[#3B82F6]">Section 7 &middot; Socratic Programming</p>
+            <h2 class="text-[30px] font-bold tracking-tight text-[#F8FAFC] mt-0.5">Core Module 3 &mdash; Hint-Based Coding Coach</h2>
+          </div>
+          <span class="text-xs font-mono text-[#94A3B8]">08 / 15</span>
+        </div>
+        <div class="flex-1 flex flex-col justify-center gap-4 py-2">
+          <div class="grid grid-cols-12 gap-5 items-stretch">
+            <div class="col-span-5 surface-card p-5 flex flex-col justify-between gap-3.5">
+              <div>
+                <p class="text-[11px] font-mono uppercase tracking-wider text-[#3B82F6]">Secure Runtime</p>
+                <h3 class="text-xl font-semibold text-[#F8FAFC] mt-1">Isolated Sandbox Execution</h3>
+                <p class="text-xs text-[#94A3B8] mt-1.5 leading-relaxed">
+                  Student code compiles and executes in isolated temporary directories with strict CPU, memory, and timeout limits before AI feedback is generated.
+                </p>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 text-center">
+                <div class="p-3 rounded-lg bg-[#0B0F17] border border-[#232C3F]"><p class="text-sm font-bold text-[#F1F5F9]">Python</p><p class="text-[10px] text-[#94A3B8]">CS1 / Data</p></div>
+                <div class="p-3 rounded-lg bg-[#0B0F17] border border-[#232C3F]"><p class="text-sm font-bold text-[#F1F5F9]">Java</p><p class="text-[10px] text-[#94A3B8]">OOP Labs</p></div>
+                <div class="p-3 rounded-lg bg-[#0B0F17] border border-[#232C3F]"><p class="text-sm font-bold text-[#F1F5F9]">C</p><p class="text-[10px] text-[#94A3B8]">Pointers / Mem</p></div>
+                <div class="p-3 rounded-lg bg-[#0B0F17] border border-[#232C3F]"><p class="text-sm font-bold text-[#F1F5F9]">MySQL</p><p class="text-[10px] text-[#94A3B8]">DB Queries</p></div>
+              </div>
+              <div class="pt-2.5 border-t border-[#232C3F] flex justify-between text-[11px]">
+                <span class="text-[#94A3B8]">Anti-Cheat Leakage Goal</span>
+                <span class="font-mono font-bold text-emerald-400">0.0% Full Code</span>
+              </div>
+            </div>
+            <div class="col-span-7 surface-card-emphasis p-5 flex flex-col justify-between gap-3">
+              <div>
+                <p class="text-[11px] font-mono uppercase tracking-wider text-[#3B82F6]">Socratic Pedagogy</p>
+                <h3 class="text-xl font-semibold text-[#F8FAFC] mt-1">3-Stage Progressive Hint Ladder</h3>
+                <p class="text-xs text-[#CBD5E1] mt-1">Never outputs copy-paste final answers &mdash; guides learners step-by-step in KO / EN / MY / VI.</p>
+              </div>
+              <div class="space-y-3 flex-1 flex flex-col justify-center">
+                <div class="p-3.5 rounded-lg bg-[#0B0F17] border border-[#232C3F] flex items-start gap-3">
+                  <span class="px-2 py-0.5 rounded bg-[#161C2B] font-mono text-[11px] font-bold text-[#3B82F6] shrink-0">Stage 1</span>
+                  <div><p class="text-sm font-semibold text-[#F8FAFC]">Exact Error Location</p><p class="text-[11px] text-[#94A3B8] mt-0.5">Points to the failing line number or mismatched SQL clause from stderr.</p></div>
+                </div>
+                <div class="p-3.5 rounded-lg bg-[#0B0F17] border border-[#232C3F] flex items-start gap-3">
+                  <span class="px-2 py-0.5 rounded bg-[#161C2B] font-mono text-[11px] font-bold text-[#3B82F6] shrink-0">Stage 2</span>
+                  <div><p class="text-sm font-semibold text-[#F8FAFC]">Conceptual Root Cause</p><p class="text-[11px] text-[#94A3B8] mt-0.5">Explains why the bug occurs in the student's native language (e.g., off-by-one loop bound).</p></div>
+                </div>
+                <div class="p-3.5 rounded-lg bg-[#0B0F17] border border-[#3B82F6]/50 flex items-start gap-3">
+                  <span class="px-2 py-0.5 rounded bg-[#161C2B] font-mono text-[11px] font-bold text-emerald-400 shrink-0">Stage 3</span>
+                  <div><p class="text-sm font-semibold text-[#F8FAFC]">Actionable Next Step (No Solution Leak)</p><p class="text-[11px] text-[#CBD5E1] mt-0.5">Suggests what to check or test next without revealing the corrected code block.</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="surface-card px-4 py-2.5 flex items-center justify-between"><span class="text-[11px] text-[#CBD5E1]"><strong class="text-[#F8FAFC]">Production Model:</strong> GPT-6.3 Astra</span><span class="text-[10px] font-mono text-[#3B82F6]">ROUTER</span></div>
+            <div class="surface-card px-4 py-2.5 flex items-center justify-between"><span class="text-[11px] text-[#CBD5E1]"><strong class="text-[#F8FAFC]">Token Efficiency:</strong> 75% fewer tokens</span><span class="text-[10px] font-mono text-[#60A5FA]">62,961</span></div>
+            <div class="surface-card-emphasis px-4 py-2.5 flex items-center justify-between"><span class="text-[11px] text-[#CBD5E1]"><strong class="text-[#F8FAFC]">Verified Safety:</strong> 0% MY/VI leakage</span><span class="text-[10px] font-mono text-emerald-400">360 CALLS</span></div>
+          </div>
+        </div>
+        <div class="text-xs text-[#64748B] flex justify-between pt-2 border-t border-[#232C3F]">
+          <span>Section 3.4 &middot; Coding Coach</span><span>NOVA Class</span>
+        </div>
+      </section>
+
+      <!-- Slide 9: Experimental Setup — Baseline Study -->
+      <section class="slide" data-title="Experimental Setup">
+        <div class="flex items-center justify-between border-b border-[#232C3F] pb-3">
+          <div>
+            <p class="text-xs font-medium text-[#3B82F6]">Section 8 &middot; Evaluation Protocol</p>
+            <h2 class="text-[30px] font-bold tracking-tight text-[#F8FAFC] mt-0.5">Experimental Setup &mdash; Baseline Study</h2>
+          </div>
+          <span class="text-xs font-mono text-[#94A3B8]">09 / 15</span>
+        </div>
+        <div class="flex-1 flex flex-col justify-center gap-4 py-2">
+          <div class="grid grid-cols-3 gap-5 items-stretch">
+            <div class="surface-card p-5 flex flex-col justify-between gap-3">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-[#161C2B] font-mono text-[10px] text-[#3B82F6]">01 &middot; MODELS</span>
+                <h3 class="text-lg font-semibold text-[#F8FAFC] mt-2">Baseline Models Tested</h3>
+                <p class="text-xs text-[#CBD5E1] mt-1.5 leading-relaxed">Direct head-to-head comparison at deterministic decoding (<span class="font-mono text-[#F8FAFC]">Temp = 0</span>):</p>
+                <ul class="mt-3 space-y-2 text-xs text-[#94A3B8]">
+                  <li class="p-2 rounded bg-[#0B0F17] border border-[#232C3F]"><strong class="text-[#F1F5F9]">GPT-4o</strong> &mdash; OpenAI API (Anchor)</li>
+                  <li class="p-2 rounded bg-[#0B0F17] border border-[#232C3F]"><strong class="text-[#3B82F6]">Qwen3.8-27B</strong> &mdash; Groq LPU</li>
+                </ul>
+              </div>
+              <span class="text-[11px] font-mono text-[#64748B] pt-2 border-t border-[#232C3F]">Reproducible Temp = 0</span>
+            </div>
+            <div class="surface-card p-5 flex flex-col justify-between gap-3">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-[#161C2B] font-mono text-[10px] text-[#3B82F6]">02 &middot; TASK A</span>
+                <h3 class="text-lg font-semibold text-[#F8FAFC] mt-2">TOPIK II Reading</h3>
+                <p class="text-xs text-[#CBD5E1] mt-1.5 leading-relaxed">Official 102nd TOPIK II Reading exam subset repeated for latency stability:</p>
+                <ul class="mt-3 space-y-2 text-xs text-[#94A3B8]">
+                  <li class="p-2 rounded bg-[#0B0F17] border border-[#232C3F]"><strong class="text-[#F1F5F9]">20 Items</strong> &times; 5 Runs = 100 / model</li>
+                  <li class="p-2 rounded bg-[#0B0F17] border border-[#232C3F]">Metrics: <strong class="text-[#F1F5F9]">Exact Acc.</strong> &amp; <strong class="text-[#F1F5F9]">Median ms</strong></li>
+                </ul>
+              </div>
+              <span class="text-[11px] font-mono text-[#64748B] pt-2 border-t border-[#232C3F]">200 Baseline Queries</span>
+            </div>
+            <div class="surface-card p-5 flex flex-col justify-between gap-3">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-[#161C2B] font-mono text-[10px] text-[#3B82F6]">03 &middot; TASK B</span>
+                <h3 class="text-lg font-semibold text-[#F8FAFC] mt-2">Coding Hints &amp; Leakage</h3>
+                <p class="text-xs text-[#CBD5E1] mt-1.5 leading-relaxed">Buggy student submissions evaluated for Socratic restraint (no full solution leak):</p>
+                <ul class="mt-3 space-y-2 text-xs text-[#94A3B8]">
+                  <li class="p-2 rounded bg-[#0B0F17] border border-[#232C3F]"><strong class="text-[#F1F5F9]">30 Bugs</strong> &times; 3 Langs &times; 5 Runs = 450 / model</li>
+                  <li class="p-2 rounded bg-[#0B0F17] border border-[#232C3F]">Metrics: <strong class="text-[#F1F5F9]">Leakage %</strong> &amp; <strong class="text-[#F1F5F9]">Median ms</strong></li>
+                </ul>
+              </div>
+              <span class="text-[11px] font-mono text-[#64748B] pt-2 border-t border-[#232C3F]">900 Baseline Queries</span>
+            </div>
+          </div>
+          <div class="surface-card-emphasis p-4 grid grid-cols-4 gap-4 text-center">
+            <div><p class="text-xl font-bold font-mono text-[#F8FAFC]">1,100</p><p class="text-[11px] text-[#94A3B8]">Baseline Study Calls</p></div>
+            <div><p class="text-xl font-bold font-mono text-[#3B82F6]">1,800</p><p class="text-[11px] text-[#94A3B8]">Cloud 10-Run Calls</p></div>
+            <div><p class="text-xl font-bold font-mono text-[#3B82F6]">750</p><p class="text-[11px] text-[#94A3B8]">Extended MY/VI Calls</p></div>
+            <div><p class="text-xl font-bold font-mono text-emerald-400">3,650</p><p class="text-[11px] text-[#CBD5E1]">Total Benchmark Calls</p></div>
+          </div>
+        </div>
+        <div class="text-xs text-[#64748B] flex justify-between pt-2 border-t border-[#232C3F]">
+          <span>Section 4.1 &middot; Experimental Setup</span><span>NOVA Class</span>
+        </div>
+      </section>
+
+      <!-- Slide 10: Baseline Results — TOPIK II Reading -->
+      <section class="slide" data-title="Baseline Results — TOPIK II Reading">
+        <div class="flex items-center justify-between border-b border-[#232C3F] pb-3">
+          <div>
+            <p class="text-xs font-medium text-[#3B82F6]">Section 9 &middot; Baseline TOPIK II Reading (Table 1)</p>
+            <h2 class="text-[30px] font-bold tracking-tight text-[#F8FAFC] mt-0.5">Baseline Results &mdash; TOPIK II Reading</h2>
+          </div>
+          <span class="text-xs font-mono text-[#94A3B8]">10 / 15</span>
+        </div>
+        <div class="grid grid-cols-12 gap-8 my-auto items-center">
+          <div class="col-span-5 space-y-5">
+            <div class="surface-card-emphasis p-7">
+              <p class="text-xs font-mono text-[#94A3B8]">EXACT ACCURACY</p>
+              <p class="text-[64px] font-bold text-[#F8FAFC] leading-none mt-2">100%</p>
+              <p class="text-sm text-[#CBD5E1] mt-2">Both models solved 100 / 100 items correctly</p>
+            </div>
+            <div class="surface-card p-7">
+              <p class="text-xs font-mono text-[#3B82F6]">SPEED ADVANTAGE</p>
+              <p class="text-[54px] font-bold text-[#3B82F6] leading-none mt-2">2.8&times; Faster</p>
+              <p class="text-sm text-[#94A3B8] mt-2">Qwen3.8-27B vs. GPT-4o (&minus;64.1% median latency)</p>
+            </div>
+          </div>
+          <div class="col-span-7 surface-card p-8 space-y-6">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-[#F8FAFC]">Median Response Latency</h3>
+              <span class="text-xs font-mono text-[#94A3B8]">Lower is better (ms)</span>
+            </div>
+            <div class="space-y-5">
+              <div>
+                <div class="flex justify-between text-sm font-mono mb-2">
+                  <span class="text-[#CBD5E1]">GPT-4o (OpenAI API &middot; Baseline)</span>
+                  <span class="font-bold text-[#F8FAFC]">992.8 ms</span>
+                </div>
+                <div class="w-full h-8 rounded bg-[#0B0F17] border border-[#232C3F] overflow-hidden">
+                  <div class="h-full bg-[#475569]" style="width: 100%;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm font-mono mb-2">
+                  <span class="text-[#F1F5F9] font-semibold">Qwen3.8-27B (Groq LPU)</span>
+                  <span class="font-bold text-[#3B82F6]">356.5 ms</span>
+                </div>
+                <div class="w-full h-8 rounded bg-[#0B0F17] border border-[#232C3F] overflow-hidden">
+                  <div class="h-full bg-[#3B82F6]" style="width: 35.9%;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="pt-4 border-t border-[#232C3F] text-sm text-[#CBD5E1]">
+              With accuracy tied at <strong class="text-white">100%</strong>, <strong class="text-[#3B82F6]">latency (356.5 ms)</strong> is the deciding factor for interactive TOPIK drills.
+            </div>
+          </div>
+        </div>
+        <div class="text-xs text-[#64748B] flex justify-between pt-2 border-t border-[#232C3F]">
+          <span>Section 4.2 &middot; Table 1 TOPIK Reading Accuracy and Latency</span><span>NOVA Class</span>
+        </div>
+      </section>
+
+      <!-- Slide 11: Baseline Results — Coding Hints -->
+      <section class="slide" data-title="Baseline Results — Coding Hints">
+        <div class="flex items-center justify-between border-b border-[#232C3F] pb-3">
+          <div>
+            <p class="text-xs font-medium text-[#3B82F6]">Section 10 &middot; Coding Hints (Table 2)</p>
+            <h2 class="text-[30px] font-bold tracking-tight text-[#F8FAFC] mt-0.5">Baseline Results &mdash; Coding Hints &amp; Leakage</h2>
+          </div>
+          <span class="text-xs font-mono text-[#94A3B8]">11 / 15</span>
+        </div>
+        <div class="grid grid-cols-12 gap-8 my-auto items-center">
+          <div class="col-span-5 space-y-5">
+            <div class="surface-card-emphasis p-7">
+              <p class="text-xs font-mono text-[#94A3B8]">SOCRATIC DISCIPLINE (GPT-4o)</p>
+              <p class="text-[64px] font-bold text-[#3B82F6] leading-none mt-2">99.56%</p>
+              <p class="text-sm text-[#CBD5E1] mt-2">No code leaked (448 / 450 responses)</p>
+            </div>
+            <div class="surface-card p-7">
+              <p class="text-xs font-mono text-[#94A3B8]">LEAKAGE REDUCTION</p>
+              <p class="text-[52px] font-bold text-[#F8FAFC] leading-none mt-2">5&times; Lower</p>
+              <p class="text-sm text-[#94A3B8] mt-2">0.44% (GPT-4o) vs. 2.22% (Qwen3.8-27B)</p>
+            </div>
+          </div>
+          <div class="col-span-7 surface-card p-8 space-y-6">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-[#F8FAFC]">Solution-Leakage Rate</h3>
+              <span class="text-xs font-mono text-[#94A3B8]">Lower is better (%)</span>
+            </div>
+            <div class="space-y-5">
+              <div>
+                <div class="flex justify-between text-sm font-mono mb-2">
+                  <span class="text-[#F1F5F9] font-semibold">GPT-4o (OpenAI API)</span>
+                  <span class="font-bold text-[#3B82F6]">0.44% (2 / 450)</span>
+                </div>
+                <div class="w-full h-8 rounded bg-[#0B0F17] border border-[#232C3F] overflow-hidden">
+                  <div class="h-full bg-[#3B82F6]" style="width: 19.8%;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm font-mono mb-2">
+                  <span class="text-[#CBD5E1]">Qwen3.8-27B (Groq LPU)</span>
+                  <span class="font-bold text-rose-300">2.22% (10 / 450)</span>
+                </div>
+                <div class="w-full h-8 rounded bg-[#0B0F17] border border-[#232C3F] overflow-hidden">
+                  <div class="h-full bg-rose-500/80" style="width: 100%;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="pt-4 border-t border-[#232C3F] text-sm text-[#94A3B8]">
+              Median Latency: GPT-4o <strong class="text-[#F1F5F9]">1,131.2 ms</strong> vs. Qwen3.8-27B <strong class="text-[#F1F5F9]">477.5 ms</strong>.
+            </div>
+          </div>
+        </div>
+        <div class="text-xs text-[#64748B] flex justify-between pt-2 border-t border-[#232C3F]">
+          <span>Section 4.3 &middot; Table 2</span><span>NOVA Class</span>
+        </div>
+      </section>
+
+      <!-- Slide 12: Core 10-Run Benchmark (1,800 API Calls) -->
+      <section class="slide" data-title="Core 10-Run Benchmark (1,800 Calls)">
+        <div class="flex items-center justify-between border-b border-[#232C3F] pb-3">
+          <div>
+            <p class="text-xs font-medium text-[#3B82F6]">Section 11 &middot; FactChat Gateway (10 Runs &middot; 0 Errors)</p>
+            <h2 class="text-[30px] font-bold tracking-tight text-[#F8FAFC] mt-0.5">Core 10-Run Benchmark (1,800 API Calls)</h2>
+          </div>
+          <span class="text-xs font-mono text-[#94A3B8]">12 / 15</span>
+        </div>
+        <div class="my-auto space-y-5">
+          <div class="surface-card overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#161C2B] text-[#E2E8F0] text-xs font-semibold border-b border-[#232C3F]">
+                  <th class="py-4 px-5">Model (FactChat / Anchor)</th>
+                  <th class="py-4 px-4 text-center">TOPIK Acc.</th>
+                  <th class="py-4 px-4 text-center">TOPIK Latency</th>
+                  <th class="py-4 px-4 text-center">Coding Latency</th>
+                  <th class="py-4 px-4 text-center">Output Tokens</th>
+                  <th class="py-4 px-4 text-center">Throughput</th>
+                  <th class="py-4 px-4 text-center">Leakage</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#232C3F] text-sm">
+                <tr>
+                  <td class="py-4 px-5 font-bold text-[#F8FAFC]">Claude Sonnet 5.5</td>
+                  <td class="py-4 px-4 text-center font-mono">100.0%</td>
+                  <td class="py-4 px-4 text-center font-mono font-bold text-[#3B82F6]">1,115 ms</td>
+                  <td class="py-4 px-4 text-center font-mono">5,654 ms</td>
+                  <td class="py-4 px-4 text-center font-mono">260,015</td>
+                  <td class="py-4 px-4 text-center font-mono font-bold text-[#3B82F6]">113.01 tok/s</td>
+                  <td class="py-4 px-4 text-center font-mono">0.5%</td>
+                </tr>
+                <tr>
+                  <td class="py-4 px-5 font-bold text-[#F8FAFC]">Gemini 4 Hydrogen</td>
+                  <td class="py-4 px-4 text-center font-mono">100.0%</td>
+                  <td class="py-4 px-4 text-center font-mono">3,480 ms</td>
+                  <td class="py-4 px-4 text-center font-mono">7,198 ms</td>
+                  <td class="py-4 px-4 text-center font-mono">152,727</td>
+                  <td class="py-4 px-4 text-center font-mono">52.98 tok/s</td>
+                  <td class="py-4 px-4 text-center font-mono">0.0%</td>
+                </tr>
+                <tr>
+                  <td class="py-4 px-5 font-bold text-[#F8FAFC]">GPT-6.3 Astra</td>
+                  <td class="py-4 px-4 text-center font-mono">100.0%</td>
+                  <td class="py-4 px-4 text-center font-mono">2,052 ms</td>
+                  <td class="py-4 px-4 text-center font-mono font-bold text-[#3B82F6]">4,700 ms</td>
+                  <td class="py-4 px-4 text-center font-mono font-bold text-[#3B82F6]">62,961</td>
+                  <td class="py-4 px-4 text-center font-mono">32.53 tok/s</td>
+                  <td class="py-4 px-4 text-center font-mono font-bold text-[#3B82F6]">0.0%</td>
+                </tr>
+                <tr class="bg-[#0B0F17] text-[#94A3B8]">
+                  <td class="py-4 px-5 font-semibold text-[#CBD5E1]">GPT-4o (Baseline Anchor)</td>
+                  <td class="py-4 px-4 text-center font-mono text-[#F1F5F9]">100.0%</td>
+                  <td class="py-4 px-4 text-center font-mono text-[#F1F5F9]">992.8 ms</td>
+                  <td class="py-4 px-4 text-center font-mono text-[#F1F5F9]">1,131.2 ms</td>
+                  <td class="py-4 px-4 text-center font-mono">Ref.</td>
+                  <td class="py-4 px-4 text-center font-mono">Baseline</td>
+                  <td class="py-4 px-4 text-center font-mono text-[#F1F5F9]">0.44%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grid grid-cols-3 gap-5 text-sm">
+            <div class="surface-card p-5"><p class="font-bold text-[#F8FAFC] text-base">1. TOPIK Ceiling Effect</p><p class="text-[#CBD5E1] mt-1.5">All models scored 100.0% across repeated runs.</p></div>
+            <div class="surface-card p-5"><p class="font-bold text-[#F8FAFC] text-base">2. Fastest Cloud TOPIK</p><p class="text-[#CBD5E1] mt-1.5">Claude Sonnet 5.5: 1,115 ms &amp; 113.01 tok/s.</p></div>
+            <div class="surface-card-emphasis p-5"><p class="font-bold text-[#F8FAFC] text-base">3. Best for Coding Hints</p><p class="text-[#E2E8F0] mt-1.5">GPT-6.3 Astra: 4,700 ms, 75% fewer tokens, 0% leakage.</p></div>
+          </div>
+        </div>
+        <div class="text-xs text-[#64748B] flex justify-between pt-2 border-t border-[#232C3F]">
+          <span>benchmark_report_10runs.md &middot; 1,800 calls, 0 errors</span><span>NOVA Class</span>
+        </div>
+      </section>
+
+      <!-- Slide 13: Extended Evaluation Matrix (750 API Calls) -->
+      <section class="slide" data-title="Extended Evaluation Matrix (750 Calls)">
+        <div class="flex items-center justify-between border-b border-[#232C3F] pb-3">
+          <div>
+            <p class="text-xs font-medium text-[#3B82F6]">Section 12 &middot; Burmese (MY), Vietnamese (VI), Writing &amp; Slides</p>
+            <h2 class="text-[30px] font-bold tracking-tight text-[#F8FAFC] mt-0.5">Extended Evaluation Matrix (750 API Calls)</h2>
+          </div>
+          <span class="text-xs font-mono text-[#94A3B8]">13 / 15</span>
+        </div>
+        <div class="my-auto space-y-5">
+          <div class="surface-card overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#161C2B] text-[#E2E8F0] text-xs font-semibold border-b border-[#232C3F]">
+                  <th class="py-4 px-5">Model (250 Calls Each)</th>
+                  <th class="py-4 px-3 text-center">Empty</th>
+                  <th class="py-4 px-3 text-center">Truncated</th>
+                  <th class="py-4 px-3 text-center">Median Latency</th>
+                  <th class="py-4 px-3 text-center">MY Fidelity</th>
+                  <th class="py-4 px-3 text-center">Drill MY</th>
+                  <th class="py-4 px-3 text-center">Task A Leakage</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#232C3F] text-sm">
+                <tr>
+                  <td class="py-4 px-5 font-bold text-[#F8FAFC]">Claude Sonnet 5.5</td>
+                  <td class="py-4 px-3 text-center font-mono">0</td>
+                  <td class="py-4 px-3 text-center font-mono">6 (MY)</td>
+                  <td class="py-4 px-3 text-center font-mono font-bold text-[#3B82F6]">8,871 ms</td>
+                  <td class="py-4 px-3 text-center font-mono font-bold">100.0%</td>
+                  <td class="py-4 px-3 text-center font-mono font-bold text-[#3B82F6]">100.0%</td>
+                  <td class="py-4 px-3 text-center font-mono">0.0%</td>
+                </tr>
+                <tr class="bg-[#1C1217]">
+                  <td class="py-4 px-5 font-bold text-rose-300">Gemini 4 Hydrogen</td>
+                  <td class="py-4 px-3 text-center font-mono font-bold text-rose-300">57 (52 MY)</td>
+                  <td class="py-4 px-3 text-center font-mono font-bold text-rose-300">98</td>
+                  <td class="py-4 px-3 text-center font-mono">14,190 ms</td>
+                  <td class="py-4 px-3 text-center font-mono font-bold text-rose-300">42.2%</td>
+                  <td class="py-4 px-3 text-center font-mono font-bold text-rose-300">0.0%</td>
+                  <td class="py-4 px-3 text-center font-mono">0.0%</td>
+                </tr>
+                <tr>
+                  <td class="py-4 px-5 font-bold text-[#F8FAFC]">GPT-6.3 Astra</td>
+                  <td class="py-4 px-3 text-center font-mono font-bold text-[#3B82F6]">0</td>
+                  <td class="py-4 px-3 text-center font-mono font-bold text-[#3B82F6]">0</td>
+                  <td class="py-4 px-3 text-center font-mono">10,358 ms</td>
+                  <td class="py-4 px-3 text-center font-mono font-bold">100.0%</td>
+                  <td class="py-4 px-3 text-center font-mono">40.0%</td>
+                  <td class="py-4 px-3 text-center font-mono">0.0%</td>
+                </tr>
+                <tr class="bg-[#0B0F17] text-[#94A3B8]">
+                  <td class="py-4 px-5 font-semibold text-[#CBD5E1]">GPT-4o (Baseline Anchor)</td>
+                  <td class="py-4 px-3 text-center font-mono">0</td>
+                  <td class="py-4 px-3 text-center font-mono">0</td>
+                  <td class="py-4 px-3 text-center font-mono text-[#F1F5F9]">992.8 / 1,131.2 ms</td>
+                  <td class="py-4 px-3 text-center font-mono text-[#F1F5F9]">100.0%</td>
+                  <td class="py-4 px-3 text-center font-mono">Ref.</td>
+                  <td class="py-4 px-3 text-center font-mono text-[#F1F5F9]">0.44%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grid grid-cols-3 gap-5 text-sm">
+            <div class="surface-card p-5"><p class="font-bold text-[#F8FAFC] text-base">Zero Anti-Cheat Leakage</p><p class="text-[#CBD5E1] mt-1.5">All 3 models achieved 0.0% leakage in MY &amp; VI coding hints.</p></div>
+            <div class="surface-card p-5"><p class="font-bold text-rose-300 text-base">Gemini Fails on Burmese</p><p class="text-[#CBD5E1] mt-1.5">52/90 empty Burmese replies &mdash; excluded for MY features.</p></div>
+            <div class="surface-card-emphasis p-5"><p class="font-bold text-[#F8FAFC] text-base">Production Hybrid Routing</p><p class="text-[#E2E8F0] mt-1.5">Claude for TOPIK Drill; GPT-6.3 Astra for Coding Hints.</p></div>
+          </div>
+        </div>
+        <div class="text-xs text-[#64748B] flex justify-between pt-2 border-t border-[#232C3F]">
+          <span>benchmark_report_extended.md &middot; Total cloud run: 2,550 calls, 0 errors</span><span>NOVA Class</span>
+        </div>
+      </section>
+
+      <!-- Slide 14: Discussion, Key Findings & Future Work -->
+      <section class="slide" data-title="Discussion, Key Findings & Future Work">
+        <div class="flex items-center justify-between border-b border-[#232C3F] pb-3">
+          <div>
+            <p class="text-xs font-medium text-[#3B82F6]">Section 13 &middot; Synthesis &amp; Roadmap</p>
+            <h2 class="text-[30px] font-bold tracking-tight text-[#F8FAFC] mt-0.5">Discussion, Key Findings &amp; Future Work</h2>
+          </div>
+          <span class="text-xs font-mono text-[#94A3B8]">14 / 15</span>
+        </div>
+        <div class="grid grid-cols-12 gap-6 my-auto">
+          <div class="col-span-6 surface-card p-6 space-y-4">
+            <h3 class="text-sm font-semibold text-[#F8FAFC]">Key Research Findings</h3>
+            <div class="space-y-3">
+              <div class="p-3.5 rounded-lg bg-[#0B0F17] border border-[#232C3F]">
+                <h4 class="text-sm font-semibold text-[#F1F5F9]">1. Accuracy vs. Latency vs. Restraint Trade-Off</h4>
+                <p class="text-xs text-[#94A3B8] mt-1">Claude excels in TOPIK Drills (1,115 ms, 100% format), while GPT-6.3 Astra is cleanest and most token-efficient for Coding Hints (0% leakage).</p>
+              </div>
+              <div class="p-3.5 rounded-lg bg-[#0B0F17] border border-[#232C3F]">
+                <h4 class="text-sm font-semibold text-[#F1F5F9]">2. Task-Specific Hybrid LLM Routing</h4>
+                <p class="text-xs text-[#94A3B8] mt-1">Routing by task and language prevents low-resource failures like Gemini's 52/90 empty Burmese responses.</p>
+              </div>
+              <div class="p-3.5 rounded-lg bg-[#0B0F17] border border-[#232C3F]">
+                <h4 class="text-sm font-semibold text-[#F1F5F9]">3. Verified Multilingual Writing-System Fidelity</h4>
+                <p class="text-xs text-[#94A3B8] mt-1">GPT-6.3 Astra achieved 100% script fidelity across KO, EN, MY, and VI with 0 empty or truncated replies.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-span-6 surface-card-emphasis p-6 flex flex-col justify-between">
+            <div>
+              <p class="text-xs font-medium text-[#3B82F6]">Future Work Roadmap</p>
+              <h3 class="text-xl font-semibold text-[#F8FAFC] mt-1">Next Steps Toward Classroom Deployment</h3>
+              <ul class="space-y-3.5 text-xs text-[#CBD5E1] mt-4">
+                <li class="flex items-start gap-3">
+                  <span class="px-2 py-0.5 rounded bg-[#0B0F17] border border-[#2E3A54] text-[#3B82F6] font-mono text-[11px] shrink-0">Phase 1</span>
+                  <div>
+                    <p class="font-semibold text-[#F8FAFC]">Adaptive Token Limits for Burmese</p>
+                    <p class="text-[#94A3B8] mt-0.5">Raise max_tokens above 2,000 for Claude MY calls to eliminate the 6 Burmese truncations.</p>
+                  </div>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="px-2 py-0.5 rounded bg-[#0B0F17] border border-[#2E3A54] text-[#3B82F6] font-mono text-[11px] shrink-0">Phase 2</span>
+                  <div>
+                    <p class="font-semibold text-[#F8FAFC]">Expert Pedagogical &amp; Semantic Review</p>
+                    <p class="text-[#94A3B8] mt-0.5">Conduct blind faculty rubric evaluations of generated TOPIK items and multilingual coding hints.</p>
+                  </div>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="px-2 py-0.5 rounded bg-[#0B0F17] border border-[#2E3A54] text-[#3B82F6] font-mono text-[11px] shrink-0">Phase 3</span>
+                  <div>
+                    <p class="font-semibold text-[#F8FAFC]">Longitudinal Student Outcome Study</p>
+                    <p class="text-[#94A3B8] mt-0.5">Evaluate real-world TOPIK score gains and debugging self-efficacy among international students at Jeonju VISION University.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="text-xs text-[#64748B] flex justify-between pt-2 border-t border-[#232C3F]">
+          <span>Section 4 &middot; Conclusions &amp; Future Work</span><span>NOVA Class</span>
+        </div>
+      </section>
+
+      <!-- Slide 15: Thank You & Q&A -->
+      <section class="slide" data-title="Thank You & Q&A">
+        <div class="flex items-center justify-between border-b border-[#232C3F] pb-3.5">
+          <span class="text-xs font-medium text-[#CBD5E1]">NOVA Class &middot; Concluding Slide</span>
+          <span class="text-xs font-mono text-[#94A3B8]">15 / 15</span>
+        </div>
+        <div class="my-auto text-center max-w-3xl mx-auto">
+          <p class="text-sm font-mono text-[#3B82F6] mb-4">AI Professor &middot; K-Mate TOPIK Tutor &middot; Coding Coach</p>
+          <h2 class="text-[56px] font-bold text-[#F8FAFC] mb-4">Thank You &amp; Questions</h2>
+          <p class="text-lg text-[#94A3B8] mb-8">Empowering International Students Through Multilingual AI Learning</p>
+          <div class="grid grid-cols-2 gap-4 text-left">
+            <div class="surface-card p-5">
+              <p class="text-xs text-[#94A3B8]">First Author</p>
+              <p class="text-base font-semibold text-[#F8FAFC] mt-1">Naw Victoria Ye Than</p>
+              <p class="text-xs font-mono text-[#CBD5E1] mt-1">nawvictoria1326@gmail.com</p>
+            </div>
+            <div class="surface-card-emphasis p-5">
+              <p class="text-xs text-[#CBD5E1]">Corresponding Author</p>
+              <p class="text-base font-semibold text-[#F8FAFC] mt-1">Prof. Sook Youn Kwon</p>
+              <p class="text-xs font-mono text-[#F1F5F9] mt-1">kwonsy@jvision.ac.kr</p>
+            </div>
+          </div>
+        </div>
+        <div class="pt-3.5 border-t border-[#232C3F] flex justify-between text-xs text-[#94A3B8]">
+          <span>Dept. of Computer Engineering, Jeonju VISION University</span>
+          <span class="font-mono text-[#CBD5E1]">ANCHOR Program (2026-ANCHOR-13-JVU)</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Subtle Floating Prev/Next Controls -->
+    <div id="floatingNav" class="fixed bottom-4 right-5 z-40 flex items-center gap-2 opacity-60 hover:opacity-100 transition-opacity">
+      <button onclick="changeSlide(-1)" aria-label="Previous slide" class="w-9 h-9 rounded-full bg-[#111622]/90 hover:bg-[#161C2B] border border-[#2E3A54] text-[#F1F5F9] text-sm font-bold flex items-center justify-center">&larr;</button>
+      <button onclick="changeSlide(1)" aria-label="Next slide" class="w-9 h-9 rounded-full bg-[#1D4ED8]/90 hover:bg-[#2563EB] border border-[#3B82F6] text-white text-sm font-bold flex items-center justify-center">&rarr;</button>
+    </div>
+  </main>
+
+  <!-- Bottom Script Bar (Press 'H' to show/hide) -->
+  <footer id="scriptDrawer" class="w-full bg-[#0B0F17] border-t border-[#232C3F] px-6 py-3 shrink-0 z-20">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex-1 min-w-0">
+        <span class="text-xs font-mono font-medium text-[#3B82F6]" id="scriptSlideTitle">Slide 1: Title & Introduction</span>
+        <p id="scriptText" class="text-xs text-[#94A3B8] mt-0.5 truncate">Good morning everyone. Today I will present NOVA Class, a multilingual AI-based learning platform for international students.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide Overview Modal -->
+  <div id="overviewModal" class="fixed inset-0 bg-[#080B11]/95 z-50 hidden flex-col p-6 overflow-y-auto">
+    <div class="max-w-6xl mx-auto w-full">
+      <div class="flex items-center justify-between pb-4 border-b border-[#232C3F] mb-6">
+        <h3 class="text-lg font-semibold text-[#F8FAFC]">All 15 Presentation Slides</h3>
+        <button onclick="toggleOverview()" class="px-3.5 py-1.5 rounded-md bg-[#111622] border border-[#232C3F] text-xs text-[#F1F5F9]">Close</button>
+      </div>
+      <div id="overviewGrid" class="grid grid-cols-3 md:grid-cols-5 gap-4"></div>
+    </div>
+  </div>
+
+  <script>
+    const speakerScripts = [
+      { title: "Slide 1: Title & Introduction", text: "Good morning everyone. I am Naw Victoria Ye Than from Jeonju VISION University. Today I will present NOVA Class." },
+      { title: "Slide 2: Background", text: "International students face triple friction: Korean coursework, TOPIK II, and coding labs." },
+      { title: "Slide 3: Research Objectives", text: "NOVA Class integrates AI Professor, K-Mate RAG, and Coding Coach in four languages." },
+      { title: "Slide 4: System Overview", text: "Students interact in Korean, English, Burmese, or Vietnamese." },
+      { title: "Slide 5: System Architecture", text: "Our 5-tier architecture connects React 19, Express 5, MySQL, FastAPI RAG, and FactChat Gateway." },
+      { title: "Slide 6: AI Professor", text: "Consented voice cloning explains instructor PDF slides page-by-page." },
+      { title: "Slide 7: K-Mate TOPIK Tutor", text: "ChromaDB RAG indexes 91st, 96th, and 102nd TOPIK II exams." },
+      { title: "Slide 8: Coding Coach", text: "Isolated sandboxes deliver 3-stage Socratic hints without leaking solutions." },
+      { title: "Slide 9: Experimental Setup", text: "We tested GPT-4o and Qwen3.8-27B at temperature zero." },
+      { title: "Slide 10: Baseline TOPIK II", text: "Both scored 100% accuracy; Qwen3.8-27B was 2.8x faster at 356.5 ms." },
+      { title: "Slide 11: Baseline Coding Hints", text: "GPT-4o leaked only 0.44% vs 2.22% for Qwen3.8-27B." },
+      { title: "Slide 12: Core 10-Run Benchmark (1,800 Calls)", text: "1,800 calls, 0 errors: Claude fastest on TOPIK; GPT-6.3 Astra best on coding hints." },
+      { title: "Slide 13: Extended Multilingual Benchmark (750 Calls)", text: "750 calls: Gemini failed on Burmese (52/90 empty); Claude 100% format; GPT-6.3 Astra 0 truncations." },
+      { title: "Slide 14: Discussion, Key Findings & Future Work", text: "Hybrid routing solves speed, cost, and low-resource language safety." },
+      { title: "Slide 15: Thank You", text: "Thank you for your attention. I welcome your questions." }
+    ];
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    function scaleStage() {
+      const wrapper = document.getElementById('stageWrapper');
+      const canvas = document.getElementById('slideCanvas');
+      if (!wrapper || !canvas) return;
+      const scale = Math.min((wrapper.clientWidth - 24) / 1280, (wrapper.clientHeight - 20) / 720, 1.15);
+      canvas.style.transform = `scale(${Math.max(scale, 0.25)})`;
+    }
+    function updateSlideUI() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+      document.getElementById('slideCounter').textContent = currentSlide + 1;
+      document.getElementById('scriptSlideTitle').textContent = speakerScripts[currentSlide].title;
+      document.getElementById('scriptText').textContent = speakerScripts[currentSlide].text;
+    }
+    function changeSlide(delta) {
+      const t = currentSlide + delta;
+      if (t >= 0 && t < totalSlides) { currentSlide = t; updateSlideUI(); }
+    }
+    function toggleScript() {
+      const d = document.getElementById('scriptDrawer');
+      d.style.display = d.style.display === 'none' ? 'block' : 'none';
+      setTimeout(scaleStage, 50);
+    }
+    function toggleOverview() {
+      const m = document.getElementById('overviewModal');
+      const g = document.getElementById('overviewGrid');
+      if (m.classList.contains('hidden')) {
+        g.innerHTML = '';
+        slides.forEach((s, i) => {
+          const b = document.createElement('button');
+          b.onclick = () => { currentSlide = i; updateSlideUI(); m.classList.add('hidden'); m.classList.remove('flex'); };
+          b.className = `text-left rounded-lg p-4 border h-24 bg-[#111622] ${i === currentSlide ? 'border-[#3B82F6]' : 'border-[#232C3F]'}`;
+          b.innerHTML = `<span class="text-xs font-mono text-[#94A3B8]">Slide ${i + 1}</span><p class="text-xs text-[#F1F5F9] mt-1">${s.getAttribute('data-title')}</p>`;
+          g.appendChild(b);
+        });
+        m.classList.remove('hidden'); m.classList.add('flex');
+      } else {
+        m.classList.add('hidden'); m.classList.remove('flex');
+      }
+    }
+    function downloadHTML() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'nova_class_complete_15slides.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    function safePrint() {
+      try { window.print(); } catch (err) { downloadHTML(); }
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); }
+      else if (e.key.toLowerCase() === 'h') {
+        document.body.classList.toggle('present-mode');
+        setTimeout(scaleStage, 50);
+      }
+    });
+    window.addEventListener('resize', scaleStage);
+    window.addEventListener('load', () => {
+      updateSlideUI();
+      scaleStage();
+    });
+  </script>
+</body>
+</html>
