@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="my"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#070f12">
+<title>NOVA Class · Remote</title>
+<style>
+:root{color-scheme:dark;--page:#070f12;--surface:#14242a;--ink:#f6f7ef;--quiet:#cad6d4;--mint:#a6e4d0;--deep:#081c1f;--warn:#ffbd86}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:var(--page);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,'Noto Sans Myanmar','Segoe UI',sans-serif;-webkit-text-size-adjust:100%}
+main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) minmax(220px,46%);
+ padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));gap:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#count{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+#part{color:var(--mint);font-size:15px;font-weight:600;margin-left:8px}
+#status{font-size:15px;color:var(--warn);display:flex;align-items:center;gap:8px}
+#status:before{content:'';width:10px;height:10px;border-radius:50%;background:currentColor}
+.on #status{color:var(--mint)}
+#text{overflow-y:auto;-webkit-overflow-scrolling:touch}
+h1{font-size:19px;line-height:1.35;margin:0 0 8px;color:var(--mint)}
+#note{font-size:21px;line-height:1.5;margin:0;white-space:pre-line}
+#next{color:var(--quiet);font-size:15px;margin:14px 0 0}
+#pad{display:grid;grid-template-columns:1fr 2.2fr;gap:12px}
+button{border:0;border-radius:18px;font:700 22px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--surface);
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+button svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#go{background:var(--mint);color:var(--deep)}
+button:active{filter:brightness(.8)}button:disabled{opacity:.35;filter:none}
+button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+@media(orientation:landscape) and (max-height:560px){main{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1.1fr)}header{grid-column:1/-1}#note{font-size:18px}}
+</style></head><body><main>
+<header><div><span id="count">– / –</span><span id="part"></span></div><div id="status" role="status">ချိတ်နေတယ်</div></header>
+<div id="text"><h1 id="title"></h1><p id="note"></p><p id="next"></p></div>
+<div id="pad">
+<button id="back" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>နောက်</button>
+<button id="go" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>ရှေ့</button>
+</div></main>
+<script>
+/* phone-link:start — the same code is in index.html and remote.html */
+const RELAYS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+// Encrypted messages between the laptop and the phone over public MQTT relays.
+// Both relays are used at once, so either one alone is enough.
+async function phoneLink(key,me,peer,onMessage,onOpen){
+ const bytes=s=>new TextEncoder().encode(s);
+ const raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',raw));
+ const room='nova-remote/'+[...hash.slice(0,12)].map(b=>b.toString(16).padStart(2,'0')).join('')+'/';
+ const aes=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+ const ready=new Set(),links=[];
+ let closed=false;
+ const str=s=>{const b=bytes(s);return [b.length>>8,b.length&255,...b]};
+ const packet=(type,body)=>{
+  const head=[type];let n=body.length;
+  do{const b=n%128;n=n>>7;head.push(n?b|128:b)}while(n);
+  const out=new Uint8Array(head.length+body.length);out.set(head);out.set(body,head.length);return out;
+ };
+ async function receive(data){
+  try{
+   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12),additionalData:bytes(peer)},aes,data.slice(12));
+   if(!closed)onMessage(JSON.parse(new TextDecoder().decode(plain)));
+  }catch(e){if(e.name!=='OperationError')console.warn('phone link',e)} // OperationError: not encrypted with our key
+ }
+ function relay(url){
+  let ws,buf,heard,wait=1000,timer=0;
+  const connect=()=>{
+   clearTimeout(timer);timer=0;
+   if(closed)return;
+   const sock=ws=new WebSocket(url,'mqtt');
+   sock.binaryType='arraybuffer';buf=new Uint8Array(0);heard=Date.now();
+   sock.onopen=()=>sock.send(packet(16,[...str('MQTT'),4,2,0,60,...str('nova'+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join(''))]));
+   sock.onmessage=e=>{
+    if(sock!==ws)return;
+    heard=Date.now();
+    const add=new Uint8Array(e.data),all=new Uint8Array(buf.length+add.length);
+    all.set(buf);all.set(add,buf.length);buf=all;
+    for(;;){
+     let len=0,i=1,shift=0,more=true;
+     while(more&&i<buf.length&&i<5){len+=(buf[i]&127)<<shift;shift+=7;more=buf[i++]>127}
+     if(more||buf.length<i+len)break;
+     const type=buf[0]>>4,body=buf.slice(i,i+len);buf=buf.slice(i+len);
+     if(type===2){if(body[1]){sock.close();return}sock.send(packet(130,[0,1,...str(room+peer),0]))}
+     else if(type===9){ready.add(sock);wait=1000;onOpen()}
+     else if(type===3)receive(body.slice(2+(body[0]<<8|body[1])));
+    }
+   };
+   sock.onclose=()=>{
+    ready.delete(sock);
+    if(sock!==ws||closed)return;
+    timer=setTimeout(connect,wait);wait=Math.min(wait*2,8000);
+   };
+  };
+  const drop=()=>{const old=ws;ws=null;ready.delete(old);old.close();connect()};
+  connect();
+  return {
+   tick(){
+    if(timer||!ws)return;
+    const quiet=Date.now()-heard;
+    if(quiet>(ready.has(ws)?35000:9000))drop();
+    else if(ready.has(ws))ws.send(packet(192,[]));
+   },
+   wake(){wait=1000;if(timer)connect();else if(ws&&(ws.readyState>1||Date.now()-heard>15000))drop()},
+   close(){clearTimeout(timer);if(ws)ws.close()}
+  };
+ }
+ for(const url of RELAYS)links.push(relay(url));
+ const beat=setInterval(()=>links.forEach(l=>l.tick()),10000);
+ return {
+  async send(message){
+   const iv=crypto.getRandomValues(new Uint8Array(12));
+   const sealed=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:bytes(me)},aes,bytes(JSON.stringify(message))));
+   const out=packet(48,[...str(room+me),...iv,...sealed]);
+   for(const s of ready)if(s.readyState===1)s.send(out);
+  },
+  wake(){links.forEach(l=>l.wake())},
+  close(){closed=true;clearInterval(beat);links.forEach(l=>l.close());ready.clear()}
+ };
+}
+/* phone-link:end */
+const $=id=>document.getElementById(id);
+const key=location.hash.slice(1);
+let me;
+try{me=localStorage.getItem('nova-remote-id')}catch{}
+if(!me){me=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('nova-remote-id',me)}catch{}}
+let link=null,deck=null,heard=0,refused=false,count=0,screenLock=null,warned=false;
+const taps=[]; // sent one at a time; each waits for the laptop's answer
+const say=(title,note)=>{$('title').textContent=title;$('note').textContent=note;$('next').textContent=''};
+function draw(){
+ const on=!refused&&Date.now()-heard<10000;
+ document.body.classList.toggle('on',on);
+ const status=refused?'မချိတ်ရဘူး':on?'ချိတ်ပြီးပြီ':deck?'ပြန်ချိတ်နေတယ်':'ချိတ်နေတယ်';
+ if($('status').textContent!==status)$('status').textContent=status;
+ $('back').disabled=!on||(deck.cur===0&&deck.part===1);
+ $('go').disabled=!on||(deck.cur===deck.total-1&&deck.part===deck.parts);
+}
+function hear(m){
+ if(!m||m.to!==me)return;
+ if(m.t==='taken'){
+  refused=true;taps.length=0;$('count').textContent='– / –';$('part').textContent='';
+  say('တခြားဖုန်းတစ်လုံး ချိတ်ထားပြီးသား','ဒီဖုန်းနဲ့ သုံးချင်ရင် laptop မှာ Phone ခလုတ်ကို နှိပ်၊ "Connect another phone" ကို ရွေးပြီး QR အသစ်ကို scan ပါ။');
+  draw();return;
+ }
+ if(m.t!=='state')return;
+ refused=false;heard=Date.now();
+ if(taps.length&&m.n>=taps[0].n){taps.shift();if(taps.length)push(taps[0])}
+ const moved=!deck||deck.cur!==m.cur;
+ deck=m;count=Math.max(count,m.n);
+ $('count').textContent=(m.cur+1)+' / '+m.total;
+ $('part').textContent=m.parts>1?'အပိုင်း '+m.part+' / '+m.parts:'';
+ $('title').textContent=m.title;$('note').textContent=m.note;
+ $('next').textContent=m.next?'Next: '+m.next:'';
+ if(moved)$('text').scrollTop=0;
+ draw();
+}
+function push(tap){tap.at=Date.now();tap.first=tap.first||tap.at;link.send({t:'step',id:me,d:tap.d,n:tap.n})}
+function tap(d){
+ if(!link||taps.length>4)return;
+ count=Math.max(count+1,Date.now());
+ const one={d,n:count};taps.push(one);
+ if(taps.length===1)push(one);
+ if(navigator.vibrate)navigator.vibrate(18);
+ stayAwake();
+}
+async function stayAwake(){
+ if(document.hidden||!navigator.wakeLock||(screenLock&&!screenLock.released))return;
+ try{screenLock=await navigator.wakeLock.request('screen')}catch(e){if(!warned)console.warn('screen lock',e);warned=true}
+}
+const hello=()=>{if(link&&!refused)link.send({t:'hi',id:me})};
+function wake(){if(document.hidden)return;stayAwake();if(link){link.wake();hello()}}
+$('go').onclick=()=>tap(1);$('back').onclick=()=>tap(-1);
+document.addEventListener('visibilitychange',wake);
+window.addEventListener('pageshow',wake);window.addEventListener('online',wake);
+window.addEventListener('hashchange',()=>location.reload());
+if(/^[\w-]{22}$/.test(key)){
+ say('Laptop ကို ချိတ်နေတယ်','Laptop မှာ presentation ကို ဖွင့်ထားပါ။');
+ phoneLink(key,'phone','deck',hear,()=>hello()).then(l=>{link=l;hello();stayAwake()},e=>{say('ဒီ browser နဲ့ ချိတ်လို့မရဘူး','Safari ဒါမှမဟုတ် Chrome နဲ့ ဖွင့်ကြည့်ပါ။');console.warn(e)});
+ setInterval(hello,4000);
+ setInterval(()=>{
+  const t=taps[0];
+  if(t){
+   // Too old to be wanted any more: forget it rather than move the slide late.
+   if(Date.now()-t.first>4000){taps.length=0;heard=0;link.wake()}
+   else if(Date.now()-t.at>900)push(t);
+  }
+  draw();
+ },300);
+}else{
+ say('QR ကို scan ပါ','Laptop မှာ presentation ကို ဖွင့်ပြီး Phone ခလုတ်ကို နှိပ်ပါ။ ပေါ်လာတဲ့ QR ကို ဖုန်း camera နဲ့ scan ပါ။');
+ $('status').hidden=true;$('pad').hidden=true;
+}
+</script></body></html>
